@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Gesture CAPTCHA</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    :root {
+      --bg-primary: #0a0a0a;
+      --bg-secondary: rgba(30, 30, 30, 0.8);
+      --bg-glass: rgba(255, 255, 255, 0.05);
+      --accent-primary: #3b82f6;
+      --accent-secondary: #1d4ed8;
+      --text-primary: #ffffff;
+      --text-secondary: #a3a3a3;
+      --success: #10b981;
+      --error: #ef4444;
+      --border: rgba(255, 255, 255, 0.1);
+      --glass-border: rgba(255, 255, 255, 0.15);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Hyperspeed tunnel effect */
+    .hyperspeed-tunnel {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      perspective: 1000px;
+      overflow: hidden;
+    }
+
+    .tunnel-lines {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      animation: tunnelMove 8s linear infinite;
+    }
+
+    .tunnel-line {
+      position: absolute;
+      width: 2px;
+      height: 100vh;
+      background: linear-gradient(to bottom, transparent, var(--accent-primary), transparent);
+      transform-origin: center bottom;
+      animation: lineGlow 2s ease-in-out infinite;
+    }
+
+    .tunnel-line.left {
+      left: 20%;
+      transform: rotateY(-45deg) translateZ(-100px);
+    }
+
+    .tunnel-line.right {
+      right: 20%;
+      transform: rotateY(45deg) translateZ(-100px);
+    }
+
+    .tunnel-line.center-left {
+      left: 35%;
+      transform: rotateY(-30deg) translateZ(-50px);
+    }
+
+    .tunnel-line.center-right {
+      right: 35%;
+      transform: rotateY(30deg) translateZ(-50px);
+    }
+
+    .tunnel-line.far-left {
+      left: 10%;
+      transform: rotateY(-60deg) translateZ(-150px);
+    }
+
+    .tunnel-line.far-right {
+      right: 10%;
+      transform: rotateY(60deg) translateZ(-150px);
+    }
+
+    @keyframes tunnelMove {
+      0% {
+        transform: translateY(0) translateZ(0);
+      }
+      100% {
+        transform: translateY(-100vh) translateZ(500px);
+      }
+    }
+
+    @keyframes lineGlow {
+      0%, 100% {
+        opacity: 0.3;
+        box-shadow: 0 0 10px var(--accent-primary);
+      }
+      50% {
+        opacity: 0.8;
+        box-shadow: 0 0 20px var(--accent-primary), 0 0 30px var(--accent-secondary);
+      }
+    }
+
+    /* Animated background elements */
+    .bg-animation {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      opacity: 0.4;
+    }
+
+    .bg-animation::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, var(--accent-primary) 0%, transparent 70%);
+      transform: translate(-50%, -50%);
+      animation: pulse 4s ease-in-out infinite;
+    }
+
+    .bg-animation::after {
+      content: '';
+      position: absolute;
+      top: 20%;
+      right: 10%;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, var(--accent-secondary) 0%, transparent 70%);
+      animation: pulse 4s ease-in-out infinite 2s;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.3; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(1.1); }
+    }
+
+    /* Animated particles */
+    .particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -3;
+      pointer-events: none;
+    }
+
+    .particle {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: var(--accent-primary);
+      border-radius: 50%;
+      animation: float 6s infinite linear;
+      opacity: 0.6;
+    }
+
+    @keyframes float {
+      0% {
+        transform: translateY(100vh) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.6;
+      }
+      90% {
+        opacity: 0.6;
+      }
+      100% {
+        transform: translateY(-100px) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* Geometric shapes */
+    .geometric-shapes {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -4;
+      pointer-events: none;
+    }
+
+    .shape {
+      position: absolute;
+      opacity: 0.1;
+      animation: rotate 20s linear infinite;
+    }
+
+    .shape.triangle {
+      width: 0;
+      height: 0;
+      border-left: 50px solid transparent;
+      border-right: 50px solid transparent;
+      border-bottom: 86px solid var(--accent-primary);
+    }
+
+    .shape.circle {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: var(--accent-secondary);
+    }
+
+    .shape.square {
+      width: 60px;
+      height: 60px;
+      background: var(--accent-primary);
+      transform: rotate(45deg);
+    }
+
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Interactive background elements */
+    .interactive-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -5;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .floating-orb {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--accent-primary), transparent);
+      opacity: 0.3;
+      animation: float 8s ease-in-out infinite;
+      transition: all 0.3s ease;
+    }
+
+    .floating-orb.small {
+      width: 20px;
+      height: 20px;
+    }
+
+    .floating-orb.medium {
+      width: 40px;
+      height: 40px;
+    }
+
+    .floating-orb.large {
+      width: 60px;
+      height: 60px;
+    }
+
+    .cursor-follower {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: var(--accent-primary);
+      border-radius: 50%;
+      pointer-events: none;
+      transition: all 0.1s ease;
+      box-shadow: 0 0 10px var(--accent-primary);
+    }
+
+    .cursor-trail {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: var(--accent-secondary);
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0.6;
+      transition: opacity 0.5s ease;
+    }
+
+    .magnetic-element {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      border: 2px solid var(--accent-primary);
+      border-radius: 50%;
+      opacity: 0.2;
+      transition: all 0.3s ease;
+      pointer-events: none;
+    }
+
+    .magnetic-element.square {
+      border-radius: 4px;
+      transform: rotate(45deg);
+    }
+
+    .magnetic-element.triangle {
+      width: 0;
+      height: 0;
+      border: none;
+      border-left: 15px solid transparent;
+      border-right: 15px solid transparent;
+      border-bottom: 26px solid var(--accent-primary);
+      background: transparent;
+    }
+
+    @keyframes float {
+      0%, 100% { 
+        transform: translateY(0px) rotate(0deg);
+        opacity: 0.3;
+      }
+      50% { 
+        transform: translateY(-20px) rotate(180deg);
+        opacity: 0.6;
+      }
+    }
+
+    /* Large interactive background elements */
+    .large-orb {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--accent-primary), transparent);
+      opacity: 0.15;
+      transition: all 0.4s ease;
+      pointer-events: none;
+      filter: blur(1px);
+    }
+
+    .large-orb.massive {
+      width: 200px;
+      height: 200px;
+    }
+
+    .large-orb.huge {
+      width: 150px;
+      height: 150px;
+    }
+
+    .large-orb.big {
+      width: 120px;
+      height: 120px;
+    }
+
+    .interactive-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 3px solid var(--accent-primary);
+      opacity: 0.1;
+      transition: all 0.5s ease;
+      pointer-events: none;
+    }
+
+    .interactive-ring.large {
+      width: 180px;
+      height: 180px;
+    }
+
+    .interactive-ring.medium {
+      width: 140px;
+      height: 140px;
+    }
+
+    .interactive-ring.small {
+      width: 100px;
+      height: 100px;
+    }
+
+    .mega-shape {
+      position: absolute;
+      opacity: 0.08;
+      transition: all 0.6s ease;
+      pointer-events: none;
+    }
+
+    .mega-shape.circle {
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: var(--accent-secondary);
+    }
+
+    .mega-shape.square {
+      width: 140px;
+      height: 140px;
+      background: var(--accent-primary);
+      transform: rotate(45deg);
+    }
+
+    .mega-shape.triangle {
+      width: 0;
+      height: 0;
+      border-left: 80px solid transparent;
+      border-right: 80px solid transparent;
+      border-bottom: 140px solid var(--accent-primary);
+      background: transparent;
+    }
+
+    .mega-shape.hexagon {
+      width: 120px;
+      height: 120px;
+      background: var(--accent-secondary);
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    }
+
+    .cursor-ripple {
+      position: absolute;
+      border-radius: 50%;
+      border: 2px solid var(--accent-primary);
+      opacity: 0;
+      pointer-events: none;
+      animation: ripple 2s ease-out;
+    }
+
+    @keyframes ripple {
+      0% {
+        transform: scale(0);
+        opacity: 0.8;
+      }
+      100% {
+        transform: scale(3);
+        opacity: 0;
+      }
+    }
+
+    .container {
+      background: var(--bg-glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 32px;
+      max-width: 1000px;
+      width: 100%;
+      box-shadow: 
+        0 20px 40px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      animation: slideUp 0.6s ease-out;
+      position: relative;
+      z-index: 10;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .title {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+      font-size: 1rem;
+    }
+
+    .main-content {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    .instruction-panel {
+      background: var(--bg-glass);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 
+        0 8px 32px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .instruction-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .gesture-display {
+      text-align: center;
+      margin: 24px 0;
+    }
+
+    .gesture-icon {
+      width: 120px;
+      height: 120px;
+      border-radius: 12px;
+      margin: 0 auto 16px;
+      display: block;
+      border: 2px solid var(--glass-border);
+      background: var(--bg-glass);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: transform 0.3s ease;
+    }
+
+    .gesture-icon:hover {
+      transform: scale(1.05);
+    }
+
+    .gesture-name {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: 500;
+      display: inline-block;
+      animation: glow 2s ease-in-out infinite;
+    }
+
+    @keyframes glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.3); }
+      50% { box-shadow: 0 0 30px rgba(59, 130, 246, 0.6); }
+    }
+
+    .steps {
+      margin-top: 24px;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .step:last-child {
+      border-bottom: none;
+    }
+
+    .step-number {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .step-text {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .camera-panel {
+      background: var(--bg-glass);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 
+        0 8px 32px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .camera-container {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--bg-glass);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 2px solid var(--glass-border);
+      margin-bottom: 20px;
+    }
+
+    .camera-feed {
+      width: 100%;
+      height: 300px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .status-overlay {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      padding: 8px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .status-detecting {
+      background: rgba(59, 130, 246, 0.2);
+      color: var(--accent-primary);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .status-success {
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      animation: successPulse 0.6s ease-out;
+    }
+
+    @keyframes successPulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    /* Loading element */
+    .loading-container {
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .loading-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .loading-progress {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+      width: 0%;
+      transition: width 0.3s ease;
+      border-radius: 4px;
+      position: relative;
+    }
+
+    .loading-progress.complete {
+      background: linear-gradient(90deg, var(--success), #059669);
+    }
+
+    .loading-progress::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      animation: shimmer 2s infinite;
+    }
+
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .loading-text {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .loading-percentage {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .loading-percentage.complete {
+      background: linear-gradient(135deg, var(--success), #059669);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: white;
+      border: 1px solid var(--glass-border);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-secondary {
+      background: var(--bg-glass);
+      color: var(--text-secondary);
+      border: 1px solid var(--glass-border);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
+    }
+
+    .shortcuts {
+      margin-top: 16px;
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .shortcut {
+      background: var(--bg-glass);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .key {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: white;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 0.7rem;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 10px;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      .container {
+        padding: 16px;
+        max-width: 100vw;
+        max-height: 100vh;
+        border-radius: 12px;
+      }
+      
+      .main-content {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        max-height: calc(100vh - 120px);
+        overflow-y: auto;
+      }
+      
+      .title {
+        font-size: 1.3rem;
+        margin-bottom: 4px;
+      }
+      
+      .subtitle {
+        font-size: 0.8rem;
+      }
+
+      .header {
+        margin-bottom: 12px;
+      }
+      
+      .gesture-icon {
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 8px;
+      }
+
+      .instruction-panel,
+      .camera-panel {
+        padding: 12px;
+      }
+
+      .instruction-title {
+        font-size: 0.9rem;
+        margin-bottom: 8px;
+      }
+
+      .gesture-display {
+        margin: 12px 0;
+      }
+
+      .gesture-name {
+        padding: 4px 8px;
+        font-size: 0.7rem;
+      }
+
+      .steps {
+        margin-top: 12px;
+      }
+
+      .step {
+        gap: 8px;
+        padding: 6px 0;
+      }
+
+      .step-number {
+        width: 18px;
+        height: 18px;
+        font-size: 0.6rem;
+      }
+
+      .step-text {
+        font-size: 0.7rem;
+      }
+
+      .camera-feed {
+        height: 150px;
+      }
+
+      .camera-container {
+        margin-bottom: 12px;
+      }
+
+      .loading-container {
+        margin-bottom: 12px;
+      }
+
+      .loading-bar {
+        height: 6px;
+        margin-bottom: 6px;
+      }
+
+      .loading-text {
+        font-size: 0.7rem;
+        margin-bottom: 4px;
+      }
+
+      .loading-percentage {
+        font-size: 0.9rem;
+      }
+
+      .controls {
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .btn {
+        padding: 10px 14px;
+        font-size: 0.8rem;
+        gap: 6px;
+        justify-content: center;
+        width: 100%;
+      }
+
+      .shortcuts {
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .shortcut {
+        padding: 4px 6px;
+        font-size: 0.6rem;
+        gap: 4px;
+      }
+
+      .key {
+        padding: 1px 4px;
+        font-size: 0.5rem;
+      }
+
+      .status-overlay {
+        font-size: 0.7rem;
+        padding: 6px 8px;
+        top: 8px;
+        right: 8px;
+      }
+
+      /* Mobile-specific touch improvements */
+      .btn:active {
+        transform: scale(0.95);
+      }
+
+      .gesture-icon:active {
+        transform: scale(0.95);
+      }
+
+      /* Reduce background animations on mobile for performance */
+      .hyperspeed-tunnel {
+        opacity: 0.3;
+      }
+
+      .bg-animation {
+        opacity: 0.2;
+      }
+
+      .particles {
+        opacity: 0.3;
+      }
+
+      .geometric-shapes {
+        opacity: 0.2;
+      }
+
+      .interactive-bg {
+        opacity: 0.4;
+      }
+
+      /* Mobile-friendly interactive elements */
+      .large-orb.massive {
+        width: 120px;
+        height: 120px;
+      }
+
+      .large-orb.huge {
+        width: 100px;
+        height: 100px;
+      }
+
+      .large-orb.big {
+        width: 80px;
+        height: 80px;
+      }
+
+      .interactive-ring.large {
+        width: 120px;
+        height: 120px;
+      }
+
+      .interactive-ring.medium {
+        width: 100px;
+        height: 100px;
+      }
+
+      .interactive-ring.small {
+        width: 80px;
+        height: 80px;
+      }
+
+      .mega-shape.circle {
+        width: 100px;
+        height: 100px;
+      }
+
+      .mega-shape.square {
+        width: 90px;
+        height: 90px;
+      }
+
+      .mega-shape.triangle {
+        border-left: 50px solid transparent;
+        border-right: 50px solid transparent;
+        border-bottom: 90px solid var(--accent-primary);
+      }
+
+      .mega-shape.hexagon {
+        width: 80px;
+        height: 80px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 5px;
+      }
+
+      .container {
+        padding: 12px;
+        border-radius: 8px;
+      }
+
+      .title {
+        font-size: 1.1rem;
+      }
+
+      .subtitle {
+        font-size: 0.7rem;
+      }
+
+      .gesture-icon {
+        width: 50px;
+        height: 50px;
+      }
+
+      .camera-feed {
+        height: 120px;
+      }
+
+      .btn {
+        padding: 8px 12px;
+        font-size: 0.7rem;
+      }
+
+      .step-text {
+        font-size: 0.6rem;
+      }
+
+      .loading-text {
+        font-size: 0.6rem;
+      }
+
+      .loading-percentage {
+        font-size: 0.8rem;
+      }
+    }
+
+    /* Touch device optimizations */
+    @media (hover: none) and (pointer: coarse) {
+      .btn:hover {
+        transform: none;
+      }
+
+      .gesture-icon:hover {
+        transform: none;
+      }
+
+      .floating-orb:hover {
+        transform: none;
+      }
+
+      /* Increase touch targets */
+      .btn {
+        min-height: 44px;
+      }
+
+      .step {
+        min-height: 44px;
+      }
+
+      .shortcut {
+        min-height: 32px;
+      }
+    }
+
+    /* Landscape mobile optimization */
+    @media (max-width: 768px) and (orientation: landscape) {
+      .container {
+        max-height: 95vh;
+      }
+
+      .main-content {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        max-height: calc(95vh - 80px);
+      }
+
+      .camera-feed {
+        height: 100px;
+      }
+
+      .gesture-icon {
+        width: 40px;
+        height: 40px;
+      }
+
+      .title {
+        font-size: 1rem;
+      }
+
+      .subtitle {
+        font-size: 0.7rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Hyperspeed tunnel effect -->
+  <div class="hyperspeed-tunnel">
+    <div class="tunnel-lines">
+      <div class="tunnel-line far-left"></div>
+      <div class="tunnel-line left"></div>
+      <div class="tunnel-line center-left"></div>
+      <div class="tunnel-line center-right"></div>
+      <div class="tunnel-line right"></div>
+      <div class="tunnel-line far-right"></div>
+    </div>
+  </div>
+
+  <!-- Interactive background -->
+  <div class="interactive-bg" id="interactiveBg"></div>
+
+  <div class="bg-animation"></div>
+  <div class="particles" id="particles"></div>
+  <div class="geometric-shapes" id="shapes"></div>
+  
+  <div class="container">
+    <div class="header">
+      <h1 class="title">
+        <i class="fas fa-hand-paper"></i> Gesture CAPTCHA
+      </h1>
+      <p class="subtitle">Prove you're human with a simple gesture</p>
+    </div>
+
+    <div class="main-content">
+      <div class="instruction-panel">
+        <div class="instruction-title">
+          <i class="fas fa-lightbulb"></i>
+          What to do
+        </div>
+        
+        <div class="gesture-display">
+          <img class="gesture-icon" src="{{ url_for('static', filename=gesture + '.gif') }}" alt="Gesture Icon">
+          <div class="gesture-name">{{ gesture.replace("_", " ").title() }}</div>
+        </div>
+
+        <div class="steps">
+          <div class="step">
+            <div class="step-number">1</div>
+            <div class="step-text">Allow camera access when prompted</div>
+          </div>
+          <div class="step">
+            <div class="step-number">2</div>
+            <div class="step-text">Perform the gesture shown above</div>
+          </div>
+          <div class="step">
+            <div class="step-number">3</div>
+            <div class="step-text">Hold the gesture until detected</div>
+          </div>
+          <div class="step">
+            <div class="step-number">4</div>
+            <div class="step-text">You'll be redirected automatically</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="camera-panel">
+        <div class="camera-container">
+          <img class="camera-feed" src="{{ url_for('video_feed') }}" alt="Camera Feed">
+          <div class="status-overlay status-detecting" id="statusOverlay">
+            <i class="fas fa-search"></i> Detecting...
+          </div>
+        </div>
+
+        <div class="loading-container">
+          <div class="loading-bar">
+            <div class="loading-progress" id="loadingProgress"></div>
+          </div>
+          <div class="loading-text">Verification Progress</div>
+          <div class="loading-percentage" id="loadingPercentage">0%</div>
+        </div>
+
+        <div class="controls">
+          <a href="/next" class="btn btn-secondary">
+            <i class="fas fa-refresh"></i> Next Gesture
+          </a>
+          <button class="btn btn-primary" onclick="window.location.reload()">
+            <i class="fas fa-camera"></i> Restart Camera
+          </button>
+        </div>
+
+        <div class="shortcuts">
+          <div class="shortcut">
+            <span class="key">N</span>
+            Next gesture
+          </div>
+          <div class="shortcut">
+            <span class="key">R</span>
+            Restart camera
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Create animated particles
+    function createParticles() {
+      const particlesContainer = document.getElementById('particles');
+      for (let i = 0; i < 20; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.animationDelay = Math.random() * 6 + 's';
+        particle.style.animationDuration = (Math.random() * 3 + 3) + 's';
+        particlesContainer.appendChild(particle);
+      }
+    }
+
+    // Create geometric shapes
+    function createShapes() {
+      const shapesContainer = document.getElementById('shapes');
+      const shapes = ['triangle', 'circle', 'square'];
+      
+      for (let i = 0; i < 8; i++) {
+        const shape = document.createElement('div');
+        const shapeType = shapes[Math.floor(Math.random() * shapes.length)];
+        shape.className = `shape ${shapeType}`;
+        shape.style.left = Math.random() * 100 + '%';
+        shape.style.top = Math.random() * 100 + '%';
+        shape.style.animationDelay = Math.random() * 20 + 's';
+        shapesContainer.appendChild(shape);
+      }
+    }
+
+    // Initialize background elements
+    createParticles();
+    createShapes();
+
+    // Interactive background elements
+    function createInteractiveElements() {
+      const interactiveBg = document.getElementById('interactiveBg');
+      
+      // Create floating orbs
+      for (let i = 0; i < 8; i++) {
+        const orb = document.createElement('div');
+        orb.className = `floating-orb ${['small', 'medium', 'large'][Math.floor(Math.random() * 3)]}`;
+        orb.style.left = Math.random() * 100 + '%';
+        orb.style.top = Math.random() * 100 + '%';
+        orb.style.animationDelay = Math.random() * 8 + 's';
+        interactiveBg.appendChild(orb);
+      }
+
+      // Create large orbs
+      for (let i = 0; i < 4; i++) {
+        const largeOrb = document.createElement('div');
+        const sizes = ['big', 'huge', 'massive'];
+        largeOrb.className = `large-orb ${sizes[Math.floor(Math.random() * sizes.length)]}`;
+        largeOrb.style.left = Math.random() * 100 + '%';
+        largeOrb.style.top = Math.random() * 100 + '%';
+        interactiveBg.appendChild(largeOrb);
+      }
+
+      // Create interactive rings
+      for (let i = 0; i < 3; i++) {
+        const ring = document.createElement('div');
+        const sizes = ['small', 'medium', 'large'];
+        ring.className = `interactive-ring ${sizes[Math.floor(Math.random() * sizes.length)]}`;
+        ring.style.left = Math.random() * 100 + '%';
+        ring.style.top = Math.random() * 100 + '%';
+        interactiveBg.appendChild(ring);
+      }
+
+      // Create mega shapes
+      for (let i = 0; i < 5; i++) {
+        const megaShape = document.createElement('div');
+        const types = ['circle', 'square', 'triangle', 'hexagon'];
+        megaShape.className = `mega-shape ${types[Math.floor(Math.random() * types.length)]}`;
+        megaShape.style.left = Math.random() * 100 + '%';
+        megaShape.style.top = Math.random() * 100 + '%';
+        interactiveBg.appendChild(megaShape);
+      }
+
+      // Create magnetic elements
+      for (let i = 0; i < 6; i++) {
+        const element = document.createElement('div');
+        const types = ['circle', 'square', 'triangle'];
+        element.className = `magnetic-element ${types[Math.floor(Math.random() * types.length)]}`;
+        element.style.left = Math.random() * 100 + '%';
+        element.style.top = Math.random() * 100 + '%';
+        interactiveBg.appendChild(element);
+      }
+
+      // Create cursor follower
+      const cursorFollower = document.createElement('div');
+      cursorFollower.className = 'cursor-follower';
+      interactiveBg.appendChild(cursorFollower);
+
+      // Create cursor trail elements
+      const trailElements = [];
+      for (let i = 0; i < 10; i++) {
+        const trail = document.createElement('div');
+        trail.className = 'cursor-trail';
+        trail.style.opacity = '0';
+        interactiveBg.appendChild(trail);
+        trailElements.push(trail);
+      }
+
+      return { cursorFollower, trailElements };
+    }
+
+    // Mouse interaction handling
+    function setupMouseInteractions() {
+      const { cursorFollower, trailElements } = createInteractiveElements();
+      const magneticElements = document.querySelectorAll('.magnetic-element');
+      const largeOrbs = document.querySelectorAll('.large-orb');
+      const interactiveRings = document.querySelectorAll('.interactive-ring');
+      const megaShapes = document.querySelectorAll('.mega-shape');
+      let mouseX = 0, mouseY = 0;
+      let trailIndex = 0;
+      let lastClickTime = 0;
+
+      // Track mouse position
+      document.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+
+        // Update cursor follower
+        cursorFollower.style.left = mouseX + 'px';
+        cursorFollower.style.top = mouseY + 'px';
+
+        // Update trail
+        const trail = trailElements[trailIndex];
+        trail.style.left = mouseX + 'px';
+        trail.style.top = mouseY + 'px';
+        trail.style.opacity = '0.6';
+        
+        setTimeout(() => {
+          trail.style.opacity = '0';
+        }, 500);
+
+        trailIndex = (trailIndex + 1) % trailElements.length;
+
+        // Large orbs interaction
+        largeOrbs.forEach(orb => {
+          const rect = orb.getBoundingClientRect();
+          const orbX = rect.left + rect.width / 2;
+          const orbY = rect.top + rect.height / 2;
+          
+          const distance = Math.sqrt(
+            Math.pow(mouseX - orbX, 2) + Math.pow(mouseY - orbY, 2)
+          );
+          
+          if (distance < 300) {
+            const force = (300 - distance) / 300;
+            const moveX = (mouseX - orbX) * force * 0.05;
+            const moveY = (mouseY - orbY) * force * 0.05;
+            
+            orb.style.transform = `translate(${moveX}px, ${moveY}px) scale(${1 + force * 0.3})`;
+            orb.style.opacity = 0.15 + force * 0.2;
+          } else {
+            orb.style.transform = 'translate(0px, 0px) scale(1)';
+            orb.style.opacity = '0.15';
+          }
+        });
+
+        // Interactive rings interaction
+        interactiveRings.forEach(ring => {
+          const rect = ring.getBoundingClientRect();
+          const ringX = rect.left + rect.width / 2;
+          const ringY = rect.top + rect.height / 2;
+          
+          const distance = Math.sqrt(
+            Math.pow(mouseX - ringX, 2) + Math.pow(mouseY - ringY, 2)
+          );
+          
+          if (distance < 250) {
+            const force = (250 - distance) / 250;
+            ring.style.transform = `scale(${1 + force * 0.5})`;
+            ring.style.opacity = 0.1 + force * 0.3;
+            ring.style.borderColor = `rgba(59, 130, 246, ${0.5 + force * 0.5})`;
+          } else {
+            ring.style.transform = 'scale(1)';
+            ring.style.opacity = '0.1';
+            ring.style.borderColor = 'var(--accent-primary)';
+          }
+        });
+
+        // Mega shapes interaction
+        megaShapes.forEach(shape => {
+          const rect = shape.getBoundingClientRect();
+          const shapeX = rect.left + rect.width / 2;
+          const shapeY = rect.top + rect.height / 2;
+          
+          const distance = Math.sqrt(
+            Math.pow(mouseX - shapeX, 2) + Math.pow(mouseY - shapeY, 2)
+          );
+          
+          if (distance < 400) {
+            const force = (400 - distance) / 400;
+            const moveX = (mouseX - shapeX) * force * 0.08;
+            const moveY = (mouseY - shapeY) * force * 0.08;
+            const rotation = force * 45;
+            
+            shape.style.transform = `translate(${moveX}px, ${moveY}px) rotate(${rotation}deg)`;
+            shape.style.opacity = 0.08 + force * 0.15;
+          } else {
+            shape.style.transform = 'translate(0px, 0px) rotate(0deg)';
+            shape.style.opacity = '0.08';
+          }
+        });
+
+        // Magnetic effect on elements
+        magneticElements.forEach(element => {
+          const rect = element.getBoundingClientRect();
+          const elementX = rect.left + rect.width / 2;
+          const elementY = rect.top + rect.height / 2;
+          
+          const distance = Math.sqrt(
+            Math.pow(mouseX - elementX, 2) + Math.pow(mouseY - elementY, 2)
+          );
+          
+          if (distance < 150) {
+            const force = (150 - distance) / 150;
+            const moveX = (mouseX - elementX) * force * 0.1;
+            const moveY = (mouseY - elementY) * force * 0.1;
+            
+            element.style.transform = `translate(${moveX}px, ${moveY}px)`;
+            element.style.opacity = 0.2 + force * 0.3;
+          } else {
+            element.style.transform = 'translate(0px, 0px)';
+            element.style.opacity = '0.2';
+          }
+        });
+      });
+
+      // Click ripple effect
+      document.addEventListener('click', (e) => {
+        const currentTime = Date.now();
+        if (currentTime - lastClickTime > 200) { // Prevent too many ripples
+          const ripple = document.createElement('div');
+          ripple.className = 'cursor-ripple';
+          ripple.style.left = (e.clientX - 20) + 'px';
+          ripple.style.top = (e.clientY - 20) + 'px';
+          document.body.appendChild(ripple);
+          
+          setTimeout(() => {
+            ripple.remove();
+          }, 2000);
+          
+          lastClickTime = currentTime;
+        }
+      });
+
+      // Add hover effect to floating orbs
+      const floatingOrbs = document.querySelectorAll('.floating-orb');
+      floatingOrbs.forEach(orb => {
+        orb.addEventListener('mouseenter', () => {
+          orb.style.transform = 'scale(1.5)';
+          orb.style.opacity = '0.8';
+        });
+        
+        orb.addEventListener('mouseleave', () => {
+          orb.style.transform = 'scale(1)';
+          orb.style.opacity = '0.3';
+        });
+      });
+    }
+
+    // Initialize interactive elements
+    setupMouseInteractions();
+
+    // Mobile-specific optimizations
+    function setupMobileOptimizations() {
+      // Prevent zoom on double tap
+      let lastTouchEnd = 0;
+      document.addEventListener('touchend', function (event) {
+        const now = (new Date()).getTime();
+        if (now - lastTouchEnd <= 300) {
+          event.preventDefault();
+        }
+        lastTouchEnd = now;
+      }, false);
+
+      // Prevent pull-to-refresh on mobile
+      document.addEventListener('touchmove', function (event) {
+        if (event.scale !== 1) {
+          event.preventDefault();
+        }
+      }, { passive: false });
+
+      // Optimize touch interactions
+      const touchElements = document.querySelectorAll('.btn, .gesture-icon, .shortcut');
+      touchElements.forEach(element => {
+        element.addEventListener('touchstart', function() {
+          this.style.transform = 'scale(0.95)';
+        });
+        
+        element.addEventListener('touchend', function() {
+          this.style.transform = 'scale(1)';
+        });
+      });
+
+      // Reduce background animations on mobile for better performance
+      if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+        const backgroundElements = document.querySelectorAll('.hyperspeed-tunnel, .bg-animation, .particles, .geometric-shapes, .interactive-bg');
+        backgroundElements.forEach(element => {
+          element.style.animationDuration = '8s';
+        });
+      }
+    }
+
+    // Initialize mobile optimizations
+    setupMobileOptimizations();
+
+    // Loading progress variables
+    let loadingProgress = 0;
+    let isDetecting = false;
+    const loadingProgressElement = document.getElementById('loadingProgress');
+    const loadingPercentageElement = document.getElementById('loadingPercentage');
+
+    // Gesture detection monitoring
+    let detectionCount = 0;
+    const statusOverlay = document.getElementById('statusOverlay');
+    
+    setInterval(function(){
+      fetch('/gesture_status')
+        .then(response => response.json())
+        .then(data => {
+          if(data.detected){
+            detectionCount++;
+            statusOverlay.className = 'status-overlay status-success';
+            statusOverlay.innerHTML = '<i class="fas fa-check-circle"></i> Success!';
+            
+            // Complete the loading animation
+            loadingProgress = 100;
+            loadingProgressElement.classList.add('complete');
+            loadingPercentageElement.textContent = '100%';
+            loadingPercentageElement.classList.add('complete');
+            
+            setTimeout(() => {
+              window.location.href = "https://www.youtube.com";
+            }, 2000);
+          } else {
+            if (detectionCount > 0) {
+              detectionCount = 0;
+              statusOverlay.className = 'status-overlay status-detecting';
+              statusOverlay.innerHTML = '<i class="fas fa-search"></i> Detecting...';
+              
+              // Reset loading progress
+              loadingProgress = 0;
+              loadingProgressElement.classList.remove('complete');
+              loadingPercentageElement.textContent = '0%';
+              loadingPercentageElement.classList.remove('complete');
+            }
+          }
+        })
+        .catch(error => {
+          console.error('Error checking gesture status:', error);
+        });
+    }, 1000);
+
+    // Simulate loading progress when detection starts
+    function simulateLoadingProgress() {
+      if (!isDetecting && loadingProgress < 90) {
+        isDetecting = true;
+        const progressInterval = setInterval(() => {
+          if (loadingProgress < 90) {
+            loadingProgress += Math.random() * 5;
+            loadingPercentageElement.textContent = Math.floor(loadingProgress) + '%';
+          } else {
+            clearInterval(progressInterval);
+            isDetecting = false;
+          }
+        }, 200);
+      }
+    }
+
+    // Start loading simulation after a short delay
+    setTimeout(() => {
+      simulateLoadingProgress();
+    }, 2000);
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'n' || e.key === 'N') {
+        window.location.href = '/next';
+      }
+      if (e.key === 'r' || e.key === 'R') {
+        window.location.reload();
+      }
+    });
+
+    // Add hover effects
+    document.querySelectorAll('.btn').forEach(btn => {
+      btn.addEventListener('mouseenter', function() {
+        this.style.transform = 'translateY(-2px)';
+      });
+      
+      btn.addEventListener('mouseleave', function() {
+        this.style.transform = 'translateY(0)';
+      });
+    });
+  </script>
+</body>
+</html>

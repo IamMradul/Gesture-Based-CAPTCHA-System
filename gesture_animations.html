@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gesture Animations</title>
+    <style>
+        body {
+            background: #1a1a1a;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+        }
+        
+        .gesture-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            width: 200px;
+            text-align: center;
+            color: white;
+        }
+        
+        .gesture-icon {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 10px;
+            position: relative;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Raise Right Hand */
+        .raise-right-hand {
+            animation: raiseRight 2s infinite;
+        }
+        
+        @keyframes raiseRight {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(15deg); }
+        }
+        
+        .raise-right-hand::before {
+            content: "✋";
+            font-size: 40px;
+            animation: waveRight 2s infinite;
+        }
+        
+        @keyframes waveRight {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(15deg); }
+        }
+        
+        /* Raise Left Hand */
+        .raise-left-hand {
+            animation: raiseLeft 2s infinite;
+        }
+        
+        @keyframes raiseLeft {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(-15deg); }
+        }
+        
+        .raise-left-hand::before {
+            content: "✋";
+            font-size: 40px;
+            animation: waveLeft 2s infinite;
+        }
+        
+        @keyframes waveLeft {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-15deg); }
+        }
+        
+        /* Raise Both Hands */
+        .raise-both-hands {
+            animation: raiseBoth 2s infinite;
+        }
+        
+        @keyframes raiseBoth {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .raise-both-hands::before {
+            content: "🙌";
+            font-size: 40px;
+            animation: waveBoth 2s infinite;
+        }
+        
+        @keyframes waveBoth {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        /* Turn Head Left */
+        .turn-head-left {
+            animation: turnLeft 2s infinite;
+        }
+        
+        @keyframes turnLeft {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-20deg); }
+        }
+        
+        .turn-head-left::before {
+            content: "👤";
+            font-size: 40px;
+            animation: lookLeft 2s infinite;
+        }
+        
+        @keyframes lookLeft {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-20deg); }
+        }
+        
+        /* Turn Head Right */
+        .turn-head-right {
+            animation: turnRight 2s infinite;
+        }
+        
+        @keyframes turnRight {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(20deg); }
+        }
+        
+        .turn-head-right::before {
+            content: "👤";
+            font-size: 40px;
+            animation: lookRight 2s infinite;
+        }
+        
+        @keyframes lookRight {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(20deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="gesture-container">
+        <div class="gesture-icon raise-right-hand"></div>
+        <h3>Raise Right Hand</h3>
+        <p>Filename: raise_right_hand.gif</p>
+    </div>
+    
+    <div class="gesture-container">
+        <div class="gesture-icon raise-left-hand"></div>
+        <h3>Raise Left Hand</h3>
+        <p>Filename: raise_left_hand.gif</p>
+    </div>
+    
+    <div class="gesture-container">
+        <div class="gesture-icon raise-both-hands"></div>
+        <h3>Raise Both Hands</h3>
+        <p>Filename: raise_both_hands.gif</p>
+    </div>
+    
+    <div class="gesture-container">
+        <div class="gesture-icon turn-head-left"></div>
+        <h3>Turn Head Left</h3>
+        <p>Filename: turn_head_left.gif</p>
+    </div>
+    
+    <div class="gesture-container">
+        <div class="gesture-icon turn-head-right"></div>
+        <h3>Turn Head Right</h3>
+        <p>Filename: turn_head_right.gif</p>
+    </div>
+</body>
+</html> 
